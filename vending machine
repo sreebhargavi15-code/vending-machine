@@ -1,0 +1,128 @@
+module vending_machine(input clk,rst,input [2:0]din,output reg prd,chng,output reg [1:0]wait_time);
+parameter idle=2'b00;
+parameter s1=2'b01;
+parameter s2=2'b10;
+parameter s3=2'b11;
+reg [1:0]ps,ns;
+reg [3:0]stock;
+//next state logic
+always@(posedge clk)begin
+if(rst)begin
+ps<=idle;
+wait_time<=0;
+stock<=4;
+end
+else begin
+     ps<=ns;
+  if(stock)begin
+    if(wait_time<4)
+      wait_time<=wait_time+1'b1;
+        else begin
+              wait_time<=0;
+    end
+
+         if(prd&&stock>0) 
+           stock<=stock-1'b1;
+
+         end
+end
+end
+always@(*)begin
+case(ps)
+idle:begin
+      if(din==3'd5)
+      ns=s1;
+      else
+      ns=idle;
+      end
+s1:begin 
+    if(din==3'd5)
+    ns=s2;
+    else
+    ns=idle;
+    end
+s2:begin
+    if(din==3'd5)
+    ns=s3;
+    else
+    ns=idle;
+    end
+s3:begin
+    if(din==3'd5)
+    ns=idle;
+    else
+    ns=idle;
+    end
+default:begin
+         ns=idle;
+         end
+ endcase
+ end
+ always@(*)begin
+ case(ps)
+ //output logic
+idle:begin
+      prd=0;
+      chng=0;
+  
+      end
+s1:begin
+    prd=0;
+    chng=0;
+    end
+s2:begin
+     prd=0;
+     chng=0;
+     end
+s3:begin
+     if(stock>0)
+     if (wait_time ==3)
+        prd=1;
+        else begin
+             prd=0;
+            chng=1;
+            end
+          
+     end
+endcase
+end
+endmodule
+
+
+Test bench
+module vend_mach_tb;
+reg clk,rst;
+reg [2:0]din;
+wire prd,chng;
+wire [1:0] wait_time;
+vending_machine dut(clk,rst,din,prd,chng,wait_time);
+initial begin
+{clk,rst}=0;
+end
+always #5 clk=~clk;
+initial begin
+rst=1;
+#10;
+rst=0;
+// two test cases
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd0;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd5;
+@(posedge clk)
+din=3'd0;
+end
+endmodule
+
